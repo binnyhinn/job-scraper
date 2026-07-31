@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Job Search{% endblock %}</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500&display=swap');
+
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background: #0d1117;
+    color: #e6edf3;
+    min-height: 100vh;
+}
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 32px;
+    border-bottom: 1px solid #30363d;
+    background: #0f141a;
+}
+.navbar .brand {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: #58a6ff;
+    text-decoration: none;
+    font-size: 15px;
+}
+.navbar .links a {
+    color: #8b949e;
+    text-decoration: none;
+    margin-left: 20px;
+    font-size: 14px;
+}
+.navbar .links a:hover { color: #e6edf3; }
+.container {
+    max-width: 720px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+h1 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 26px;
+    margin-bottom: 4px;
+}
+.flash {
+    background: #1f2a1f;
+    border: 1px solid #2ea043;
+    color: #7ee787;
+    padding: 8px 14px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+input, button, select {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+}
+input[type=text], input[type=password] {
+    width: 100%;
+    padding: 10px;
+    margin: 6px 0 14px;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    color: #e6edf3;
+}
+input:focus { outline: none; border-color: #58a6ff; }
+button {
+    background: #238636;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+button:hover { background: #2ea043; }
+a { color: #58a6ff; }
+</style>
+</head>
+<body>
+<div class="navbar">
+    <a class="brand" href="{% if current_user.is_authenticated %}{{ url_for('home') }}{% else %}{{ url_for('login') }}{% endif %}">// job_search</a>
+    <div class="links">
+    {% if current_user.is_authenticated %}
+        <span style="color:#e6edf3; margin-right:20px;">Welcome, {{ current_user.username }}</span>
+        <a href="{{ url_for('home') }}">Search</a>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('logout') }}">Log out</a>
+    {% endif %}
+    </div> 
+</div>
+<div class="container">
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+</div>
+</body>
+</html>

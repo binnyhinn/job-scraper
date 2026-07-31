@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Job Search{% endblock %}
+{% block content %}
+<h1>Job Search</h1>
+<p style="color:#8b949e; margin-bottom:20px;">Search jobs by title, country, and location.</p>
+
+<form method="POST">
+    <label>Job title</label>
+    <input type="text" name="job_title" placeholder="e.g. Python Developer (leave blank for all jobs)" value="{{ prefill_title or '' }}">
+
+    <label>Country</label>
+    <select name="country" style="width:100%; padding:9px 10px; margin:6px 0 14px; background:#161b22; border:1px solid #30363d; border-radius:6px; color:#e6edf3;">
+        <option value="in" {% if prefill_country == 'in' or not prefill_country %}selected{% endif %}>India</option>
+        <option value="us" {% if prefill_country == 'us' %}selected{% endif %}>United States</option>
+        <option value="gb" {% if prefill_country == 'gb' %}selected{% endif %}>United Kingdom</option>
+        <option value="ca" {% if prefill_country == 'ca' %}selected{% endif %}>Canada</option>
+        <option value="au" {% if prefill_country == 'au' %}selected{% endif %}>Australia</option>
+        <option value="de" {% if prefill_country == 'de' %}selected{% endif %}>Germany</option>
+        <option value="sg" {% if prefill_country == 'sg' %}selected{% endif %}>Singapore</option>
+        <option value="nl" {% if prefill_country == 'nl' %}selected{% endif %}>Netherlands</option>
+        <option value="fr" {% if prefill_country == 'fr' %}selected{% endif %}>France</option>
+        <option value="nz" {% if prefill_country == 'nz' %}selected{% endif %}>New Zealand</option>
+        <option value="za" {% if prefill_country == 'za' %}selected{% endif %}>South Africa</option>
+    </select>
+
+    <label>Location</label>
+    <input type="text" id="location" name="location" placeholder="e.g. Chennai" value="{{ prefill_location or '' }}">
+    <input type="hidden" id="location_state" name="location_state">
+    <button type="button" onclick="useMyLocation()" style="background:#30363d; margin-bottom:14px;">Use my location</button>
+
+    <button type="submit">Search jobs</button>
+</form>
+
+<hr style="border-color:#30363d; margin:24px 0;">
+
+{% if jobs %}
+    <h2 style="font-family:'JetBrains Mono',monospace; font-size:18px;">{{ jobs|length }} jobs found</h2>
+    {% for job in jobs %}
+        <div style="border:1px solid #30363d; border-radius:8px; padding:14px 16px; margin-bottom:14px; background:#161b22;">
+            <h3 style="margin:0 0 6px;">{{ job.title }}</h3>
+            <p style="color:#8b949e; margin:4px 0;">{{ job.company.display_name }} — {{ job.location.display_name }}</p>
+            {% if job.salary_min %}
+                <p style="color:#7ee787; font-weight:500; margin:4px 0;">{{ job.salary_min|int }} - {{ job.salary_max|int }}</p>
+            {% endif %}
+            <p style="color:#8b949e; font-size:14px;">{{ job.description[:200] }}...</p>
+            <a href="{{ job.redirect_url }}" target="_blank">View job</a>
+            <form method="POST" action="{{ url_for('save_job') }}" style="display:inline; margin-left:10px;">
+                <input type="hidden" name="title" value="{{ job.title }}">
+                <input type="hidden" name="company" value="{{ job.company.display_name }}">
+                <input type="hidden" name="location" value="{{ job.location.display_name }}">
+                <input type="hidden" name="redirect_url" value="{{ job.redirect_url }}">
+                <button type="submit" style="background:#1f6feb; padding:5px 12px; font-size:13px;">Save job</button>
+            </form>
+        </div>
+    {% endfor %}
+{% elif prefill_title or prefill_location %}
+    <p style="color:#8b949e;">No jobs found for this search.</p>
+{% endif %}
+
+<script>
+function useMyLocation() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+
+                fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`)
+                    .then(res => res.json())
+                    .then(data => {
+                        const address = data.address;
+                        const place = address.city || address.town || address.county || address.state;
+                        document.getElementById("location").value = place;
+                        document.getElementById("location_state").value = address.state || "";
+                    })
+                    .catch(() => {
+                        alert("Could not detect your city. Please type it manually.");
+                    });
+            },
+            function(error) {
+                alert("Location error: " + error.message);
+            }
+        );
+    } else {
+        alert("Geolocation not supported by your browser.");
+    }
+}
+</script>
+{% endblock %}

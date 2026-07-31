@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<p style="color:#8b949e; margin-bottom:20px;">Your saved jobs and recent searches.</p>
+
+<h2 style="font-family:'JetBrains Mono',monospace; font-size:18px;">Saved jobs</h2>
+{% if saved_jobs %}
+    {% for job in saved_jobs %}
+        <div style="border:1px solid #30363d; border-radius:8px; padding:14px 16px; margin-bottom:14px; background:#161b22;">
+            <h3 style="margin:0 0 6px;">{{ job.title }}</h3>
+            <p style="color:#8b949e; margin:4px 0;">{{ job.company }} — {{ job.location }}</p>
+            <a href="{{ job.redirect_url }}" target="_blank">View job</a>
+        </div>
+    {% endfor %}
+{% else %}
+    <p style="color:#8b949e;">No saved jobs yet.</p>
+{% endif %}
+
+<h2 style="font-family:'JetBrains Mono',monospace; font-size:18px; margin-top:32px;">Recent searches</h2>
+{% if history %}
+    <div style="border:1px solid #30363d; border-radius:8px; background:#161b22; overflow:hidden;">
+        {% for item in history %}
+            <a href="{{ url_for('home', job_title=item.job_title, location=item.location) }}"
+               style="display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid #30363d; font-size:14px; text-decoration:none; color:inherit;">
+                <span style="width:8px; height:8px; border-radius:50%; background:#58a6ff; flex-shrink:0;"></span>
+                <span style="color:#e6edf3; font-weight:500;">{{ item.job_title if item.job_title else "All jobs" }}</span>
+                <span style="color:#8b949e;">in {{ item.location }}</span>
+                <span style="margin-left:auto; color:#6e7681; font-family:'JetBrains Mono',monospace; font-size:12px;">{{ item.searched_at }}</span>
+            </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <p style="color:#8b949e;">No search history yet.</p>
+{% endif %}
+{% endblock %}
