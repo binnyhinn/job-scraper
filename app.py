@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = "a228c03dd653bb52f0a42f7db8e07b97"
+app.secret_key = os.getenv("SECRET_KEY", "a228c03dd653bb52f0a42f7db8e07b97")
 
 login_manager = LoginManager()
 login_manager.init_app(app)
